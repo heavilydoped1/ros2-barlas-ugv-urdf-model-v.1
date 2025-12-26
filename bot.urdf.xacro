@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<robot name="ugv" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+	<xacro:property name="wheel_radius" value="0.225"/>
+	<xacro:property name="wheel_width" value="0.12"/>
+	<xacro:property name="wheel_base" value="0.8"/> 
+	<xacro:property name="track" value="0.8"/> 
+	<xacro:property name="chassis_length" value="1.2"/>
+	<xacro:property name="chassis_width" value="0.9"/>
+	<xacro:property name="chassis_height" value="0.4"/>
+	<xacro:property name="robot_mass" value="65.0"/> 
+	<xacro:property name="motor_power" value="750"/> 
+
+	<link name="chassis_link">
+		<inertial>
+			<origin xyz="0 0 0" rpy="0 0 0"/>
+			<mass value="${robot_mass}"/>
+			<inertia ixx="5.3" ixy="0.0" ixz="0.0" iyy="8.7" iyz="0.0" izz="12.2"/>
+		</inertial>
+		<visual>
+			<origin xyz="0 0 0" rpy="0 0 0"/>
+			<geometry>
+				<box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+			</geometry>
+			<material name="grey">
+				<color rgba="0.4 0.4 0.4 1.0"/>
+			</material>
+		</visual>
+		<collision>
+			<origin xyz="0 0 0" rpy="0 0 0"/>
+			<geometry>
+				<box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+			</geometry>
+		</collision>
+	</link>
+
+	<xacro:property name="fx" value="${wheel_base/2.0}"/>
+	<xacro:property name="rx" value="-${wheel_base/2.0}"/>
+	<xacro:property name="ly" value="${track/2.0}"/>
+	<xacro:property name="ry" value="-${track/2.0}"/>
+
+	<xacro:macro name="wheel" params="name x y z">
+		<link name="${name}">
+			<inertial>
+				<origin xyz="0 0 0" rpy="0 0 0"/>
+				<mass value="1.2"/>
+				<inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.02" iyz="0.0" izz="0.02"/>
+			</inertial>
+			<visual>
+				<origin xyz="-0 0 0" rpy="1.5708 0 0"/>
+				<geometry>
+					<cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+				</geometry>
+				<material name="black">
+					<color rgba="0.02 0.02 0.02 1.0"/>
+				</material>
+			</visual>
+			<collision>
+				<origin xyz="0 0 0" rpy="1.5708 0 0"/>
+				<geometry>
+					<cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+				</geometry>
+			</collision>
+		</link>
+
+		<joint name="${name}_joint" type="continuous">
+			<parent link="chassis_link"/>
+			<child link="${name}"/>
+			<origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+			<axis xyz="0 1 0"/>
+		</joint>
+	</xacro:macro>
+
+	<xacro:wheel name="front_left_wheel" x="${fx}" y="${ly}" z="-${wheel_radius}"/>
+	<xacro:wheel name="front_right_wheel" x="${fx}" y="${ry}" z="-${wheel_radius}"/>
+	<xacro:wheel name="rear_left_wheel" x="${rx}" y="${ly}" z="-${wheel_radius}"/>
+	<xacro:wheel name="rear_right_wheel" x="${rx}" y="${ry}" z="-${wheel_radius}"/>
+
+	<transmission name="front_left_trans">
+		<type>transmission_interface/SimpleTransmission</type>
+		<joint name="front_left_wheel_joint"/>
+		<actuator name="front_left_motor"/>
+	</transmission>
+	<transmission name="front_right_trans">
+		<type>transmission_interface/SimpleTransmission</type>
+		<joint name="front_right_wheel_joint"/>
+		<actuator name="front_right_motor"/>
+	</transmission>
+	<transmission name="rear_left_trans">
+		<type>transmission_interface/SimpleTransmission</type>
+		<joint name="rear_left_wheel_joint"/>
+		<actuator name="rear_left_motor"/>
+	</transmission>
+	<transmission name="rear_right_trans">
+		<type>transmission_interface/SimpleTransmission</type>
+		<joint name="rear_right_wheel_joint"/>
+		<actuator name="rear_right_motor"/>
+	</transmission>
+
+</robot>
